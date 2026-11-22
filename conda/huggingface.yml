@@ -1,0 +1,24 @@
+name: huggingface-gpu
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - torch
+      - torchvision
+      - transformers[torch]
+      - datasets
+      - evaluate
+      - torchinfo
+      - g2p_en
+      - beautifulsoup4
+      - opencv-python
+      - jupyter
+      - scikit-learn
+      - matplotlib
+      - opendatasets
+      - pandas
+      - seaborn
+

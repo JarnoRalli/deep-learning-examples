@@ -8,7 +8,10 @@ along the years, which I'd like to mention here:
 * [Deep Learning: Financial Engineering and Artificial Intelligence in Python by Lazy Programmer](https://deeplearningcourses.com/c/ai-finance)
 * [Deep Learning: Data Science: Transformers for Natural Language Processing by Lazy Programmer](https://deeplearningcourses.com/c/data-science-transformers-nlp)
 
-All of the above are fantastic courses and if you're interested in those subjects, you should consider taking them.
+All of the above are fantastic courses and if you're interested in those subjects, you should consider taking them. Following is a list of books and other relevant material.
+
+* [Deep Reinforcement Learning Hands-On](https://www.amazon.de/-/en/Reinforcement-Learning-Hands-easy-follow-dp-1835882706/dp/1835882706) by Maxim Lapan
+  * Associated GitHub repo [link](https://github.com/PacktPublishing/Deep-Reinforcement-Learning-Hands-On-Third-Edition)
 
 ---
 

@@ -59,4 +59,14 @@ Some of the examples use data from Kaggle. In order to automatically download th
 * [RecSys Challenge 2015](./GNN_recommendation_system.ipynb)
   * This example is related to the 2015 RecSys challenge, the idea being to associate clicks leading to purchase events in a web-shop.
   This information can then be used as a basis for a recommender system
-  * This approach uses a GNN
+  * This approach uses a GNN (Graph Neural Network)
+
+## 3.5 Generative Adversarial Network (GAN)
+
+* [ATARI image generation](./atari_gan.py)
+  * Trains a Deep Convolutional Generative Adversarial Network (DCGAN) to generate synthetic Atari game frames.
+  * Uses the RL library [Gymnasium](https://gymnasium.farama.org/) to generate frames from Atari games.
+* [ATARI image generation using PyTorch Ignite](./atari_gan_ignite.py)
+  * Trains a Deep Convolutional Generative Adversarial Network (DCGAN) to generate synthetic Atari game frames.
+  * Uses the RL library [Gymnasium](https://gymnasium.farama.org/) to generate frames from Atari games.
+  * Uses [PyTorch Ignite](https://docs.pytorch.org/ignite/index.html).
