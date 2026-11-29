@@ -368,18 +368,18 @@ def train(device_name: str) -> None:
     shape = envs[0].observation_space.shape
     assert shape is not None
 
-    net_discr = Discriminator(input_shape=shape).to(device)
-    net_gener = Generator(output_shape=shape).to(device)
+    discriminator_net = Discriminator(input_shape=shape).to(device)
+    generator_net = Generator(output_shape=shape).to(device)
 
-    net_discr.apply(weights_init)
-    net_gener.apply(weights_init)
+    discriminator_net.apply(weights_init)
+    generator_net.apply(weights_init)
 
     objective = nn.BCEWithLogitsLoss()
-    gen_optimizer = optim.Adam(params=net_gener.parameters(), lr=LEARNING_RATE, betas=(0.5, 0.999))
-    dis_optimizer = optim.Adam(params=net_discr.parameters(), lr=LEARNING_RATE, betas=(0.5, 0.999))
+    generator_optimizer = optim.Adam(params=generator_net.parameters(), lr=LEARNING_RATE, betas=(0.5, 0.999))
+    discriminator_optimizer = optim.Adam(params=discriminator_net.parameters(), lr=LEARNING_RATE, betas=(0.5, 0.999))
 
-    true_labels_v = torch.full((BATCH_SIZE,), 0.9, device=device)
-    fake_labels_v = torch.zeros(BATCH_SIZE, device=device)
+    true_labels = torch.full((BATCH_SIZE,), 0.9, device=device)
+    fake_labels = torch.zeros(BATCH_SIZE, device=device)
 
     tb = TensorboardLogger(log_dir=None)
 
@@ -398,33 +398,33 @@ def train(device_name: str) -> None:
         tuple[float, float]
             Scalar discriminator loss and generator loss for the current step.
         """
-        gen_input_v = torch.randn(BATCH_SIZE, LATENT_VECTOR_SIZE, 1, 1, device=device)
-        batch_v = batch.to(device)
-        gen_output_v = net_gener(gen_input_v)
+        generator_input = torch.randn(BATCH_SIZE, LATENT_VECTOR_SIZE, 1, 1, device=device)
+        batch = batch.to(device)
+        generator_output = generator_net(generator_input)
 
         # Train discriminator
-        dis_optimizer.zero_grad()
-        dis_output_true_v = net_discr(batch_v)
-        dis_output_fake_v = net_discr(gen_output_v.detach())
-        dis_loss = objective(dis_output_true_v, true_labels_v) + objective(dis_output_fake_v, fake_labels_v)
-        dis_loss.backward()
-        dis_optimizer.step()
+        discriminator_optimizer.zero_grad()
+        discriminator_output_true = discriminator_net(batch)
+        discriminator_output_fake = discriminator_net(generator_output.detach())
+        discriminator_loss = objective(discriminator_output_true, true_labels) + objective(discriminator_output_fake, fake_labels)
+        discriminator_loss.backward()
+        discriminator_optimizer.step()
 
         # Train generator
-        gen_optimizer.zero_grad()
-        dis_output_v = net_discr(gen_output_v)
-        gen_loss = objective(dis_output_v, true_labels_v)
-        gen_loss.backward()
-        gen_optimizer.step()
+        generator_optimizer.zero_grad()
+        discriminator_output = discriminator_net(generator_output)
+        generator_loss = objective(discriminator_output, true_labels)
+        generator_loss.backward()
+        generator_optimizer.step()
 
         if trainer.state.iteration % SAVE_IMAGE_EVERY_ITER == 0:
-            fake_img = vutils.make_grid(gen_output_v[:64], normalize=True, value_range=(-1, 1))
+            fake_img = vutils.make_grid(generator_output[:64], normalize=True, value_range=(-1, 1))
             tb.writer.add_image("fake", fake_img, trainer.state.iteration)
-            real_img = vutils.make_grid(batch_v[:64], normalize=True, value_range=(-1, 1))
+            real_img = vutils.make_grid(batch[:64], normalize=True, value_range=(-1, 1))
             tb.writer.add_image("real", real_img, trainer.state.iteration)
             tb.writer.flush()
 
-        return dis_loss.item(), gen_loss.item()
+        return discriminator_loss.item(), generator_loss.item()
 
     engine = Engine(process_batch)
     RunningAverage(output_transform=lambda out: out[1]).attach(engine, "avg_loss_gen")

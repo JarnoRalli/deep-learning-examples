@@ -66,7 +66,8 @@ BATCH_SIZE = 16
 IMAGE_SIZE = 64
 
 # Learning and reporting parameters
-LEARNING_RATE = 0.0001
+GENERATOR_LEARNING_RATE = 0.0001
+DISCRIMINATOR_LEARNING_RATE = 0.0001
 REPORT_EVERY_ITER = 100
 SAVE_IMAGE_EVERY_ITER = 1000
 
@@ -97,7 +98,7 @@ class InputWrapper(gym.ObservationWrapper[NDArray[np.float32], ActType, NDArray[
     Attributes
     ----------
     observation_space : gymnasium.spaces.Box
-        The transformed observation space with shape ``(CHANNELS, IMAGE_SIZE, IMAGE_SHAPE)``
+        The transformed observation space with shape ``(CHANNELS, IMAGE_SIZE, IMAGE_SIZE)``
         and dtype ``np.float32``.
 
     Raises
@@ -125,15 +126,17 @@ class InputWrapper(gym.ObservationWrapper[NDArray[np.float32], ActType, NDArray[
         super().__init__(env)
         old_space = self.observation_space
         assert isinstance(old_space, spaces.Box)
-        self.observation_space = spaces.Box(self.observation(old_space.low), self.observation(old_space.high), dtype=np.float32)
+        self.observation_space = spaces.Box(
+            low=0.0, high=255.0, shape=(old_space.shape[2], IMAGE_SIZE, IMAGE_SIZE), dtype=np.float32
+        )
 
     def observation(self, observation: NDArray[np.uint8]) -> NDArray[np.float32]:
-        """Resize, transpose and case a raw image observation.
+        """Resize, transpose and cast a raw image observation.
 
         Parameters
         ----------
         observation : NDArray[np.uint8]
-            Raw observation array with shape ``(H, W, C)`` and dtype ``np.int8``.
+            Raw observation array with shape ``(H, W, C)`` and dtype ``np.uint8``.
 
         Returns
         -------
@@ -327,10 +330,10 @@ def iterate_batches(
         dtype ``torch.float32`` in ``[-1.0, 1.0]``.
     """
     batch: list[NDArray[np.float32]] = [e.reset()[0] for e in envs]
-    env_gen = iter(lambda: random.choice(envs), None)
+    environment_generator = iter(lambda: random.choice(envs), None)
 
     while True:
-        e = next(env_gen)
+        e = next(environment_generator)
         action = e.action_space.sample()
         obs, _reward, is_done, is_trunc, _info = e.step(action=action)
         if np.mean(obs) > 0.01:
@@ -364,64 +367,75 @@ def train(device_name: str) -> None:
     shape = envs[0].observation_space.shape
     assert shape is not None
 
-    net_discr = Discriminator(input_shape=shape).to(device)
-    net_gener = Generator(output_shape=shape).to(device)
+    discriminator_net = Discriminator(input_shape=shape).to(device)
+    generator_net = Generator(output_shape=shape).to(device)
 
-    net_discr.apply(weights_init)
-    net_gener.apply(weights_init)
+    discriminator_net.apply(weights_init)
+    generator_net.apply(weights_init)
 
     objective = nn.BCEWithLogitsLoss()
-    gen_optimizer = optim.Adam(params=net_gener.parameters(), lr=LEARNING_RATE, betas=(0.5, 0.999))
-    dis_optimizer = optim.Adam(params=net_discr.parameters(), lr=LEARNING_RATE, betas=(0.5, 0.999))
+    generator_optimizer = optim.Adam(params=generator_net.parameters(), lr=GENERATOR_LEARNING_RATE, betas=(0.5, 0.999))
+    discriminator_optimizer = optim.Adam(
+        params=discriminator_net.parameters(), lr=DISCRIMINATOR_LEARNING_RATE, betas=(0.5, 0.999)
+    )
     writer = SummaryWriter()
 
-    gen_losses: list[float] = []
-    dis_losses: list[float] = []
+    generator_losses: list[float] = []
+    discriminator_losses: list[float] = []
     iter_no = 0
 
-    true_labels_v = torch.full((BATCH_SIZE,), 0.9, device=device)
-    fake_labels_v = torch.zeros(BATCH_SIZE, device=device)
+    true_labels = torch.full((BATCH_SIZE,), 0.9, device=device)
+    fake_labels = torch.zeros(BATCH_SIZE, device=device)
     ts_start = time.time()
 
-    for batch_v in iterate_batches(envs):
-        gen_input_v = torch.randn(BATCH_SIZE, LATENT_VECTOR_SIZE, 1, 1, device=device)
-        batch_v = batch_v.to(device)
-        gen_output_v = net_gener(gen_input_v)
+    try:
+        for batch in iterate_batches(envs):
+            generator_input = torch.randn(BATCH_SIZE, LATENT_VECTOR_SIZE, 1, 1, device=device)
+            batch = batch.to(device)
+            generator_output = generator_net(generator_input)
 
-        # Train discriminator
-        dis_optimizer.zero_grad()
-        dis_output_true_v = net_discr(batch_v)
-        dis_output_fake_v = net_discr(gen_output_v.detach())
-        dis_loss = objective(dis_output_true_v, true_labels_v) + objective(dis_output_fake_v, fake_labels_v)
-        dis_loss.backward()
-        dis_optimizer.step()
-        dis_losses.append(dis_loss.item())
+            # Train discriminator
+            discriminator_optimizer.zero_grad()
+            discriminator_output_true = discriminator_net(batch)
+            discriminator_output_fake = discriminator_net(generator_output.detach())
+            discriminator_loss = objective(discriminator_output_true, true_labels) + objective(
+                discriminator_output_fake, fake_labels
+            )
+            discriminator_loss.backward()
+            discriminator_optimizer.step()
+            discriminator_losses.append(discriminator_loss.item())
 
-        # Train generator
-        gen_optimizer.zero_grad()
-        dis_output_v = net_discr(gen_output_v)
-        gen_loss_v = objective(dis_output_v, true_labels_v)
-        gen_loss_v.backward()
-        gen_optimizer.step()
-        gen_losses.append(gen_loss_v.item())
+            # Train generator
+            generator_optimizer.zero_grad()
+            discriminator_output = discriminator_net(generator_output)
+            generator_loss = objective(discriminator_output, true_labels)
+            generator_loss.backward()
+            generator_optimizer.step()
+            generator_losses.append(generator_loss.item())
 
-        iter_no += 1
-        if iter_no % REPORT_EVERY_ITER == 0:
-            dt = time.time() - ts_start
-            mean_gen_loss = float(np.mean(gen_losses))
-            mean_dis_loss = float(np.mean(dis_losses))
-            log.info("Iter %d in %.2fs: gen_loss=%.3e, dis_loss=%.3e", iter_no, dt, mean_gen_loss, mean_dis_loss)
-            ts_start = time.time()
-            writer.add_scalar("gen_loss", mean_gen_loss, iter_no)
-            writer.add_scalar("dis_loss", mean_dis_loss, iter_no)
-            gen_losses.clear()
-            dis_losses.clear()
+            iter_no += 1
+            if iter_no % REPORT_EVERY_ITER == 0:
+                dt = time.time() - ts_start
+                mean_generator_loss = float(np.mean(generator_losses))
+                mean_discriminator_loss = float(np.mean(discriminator_losses))
+                log.info(
+                    "Iter %d in %.2fs: gen_loss=%.3e, dis_loss=%.3e", iter_no, dt, mean_generator_loss, mean_discriminator_loss
+                )
+                ts_start = time.time()
+                writer.add_scalar("gen_loss", mean_generator_loss, iter_no)
+                writer.add_scalar("dis_loss", mean_discriminator_loss, iter_no)
+                generator_losses.clear()
+                discriminator_losses.clear()
 
-        if iter_no % SAVE_IMAGE_EVERY_ITER == 0:
-            fake_grid = vutils.make_grid(gen_output_v[:64], normalize=True, value_range=(-1, 1))
-            writer.add_image("fake", fake_grid, iter_no)
-            real_grid = vutils.make_grid(batch_v[:64], normalize=True, value_range=(-1, 1))
-            writer.add_image("real", real_grid, iter_no)
+            if iter_no % SAVE_IMAGE_EVERY_ITER == 0:
+                fake_grid = vutils.make_grid(generator_output[:64], normalize=True, value_range=(-1, 1))
+                writer.add_image("fake", fake_grid, iter_no)
+                real_grid = vutils.make_grid(batch[:64], normalize=True, value_range=(-1, 1))
+                writer.add_image("real", real_grid, iter_no)
+    finally:
+        writer.close()
+        for env in envs:
+            env.close()
 
 
 if __name__ == "__main__":
