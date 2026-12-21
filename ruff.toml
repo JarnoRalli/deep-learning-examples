@@ -1,0 +1,4 @@
+line-length = 130
+
+[lint.per-file-ignores]
+"*.ipynb" = ["E402"]

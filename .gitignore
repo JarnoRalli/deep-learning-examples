@@ -171,3 +171,5 @@ runs/
 
 # VS Code local workspace settings
 .vscode/
+
+.memsearch/

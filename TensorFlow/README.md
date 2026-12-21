@@ -1,6 +1,7 @@
 # 1 TensorFlow Examples
 
-This folder contains deep-learning examples, implemented using TensorFlow 2.
+This folder contains deep-learning examples, implemented using TensorFlow 2. Google announced on 9th of December 2026 that Tensorflow 2.22 will be the last feature release.
+This means that the framework will be put to a maintenance mode and only security updates will be released.
 
 # 1.1 Folder Structure
 

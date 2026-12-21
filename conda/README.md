@@ -14,6 +14,11 @@ Following YAML configuration files for Conda environments are available:
   * **Environment name:** financial
   * **Python:** Python 3.12
   * **Packages:** Numpy, Pandas, Scikit-learn, etc.
+* [tensorflow-cuda13.yml](./tensorflow-cuda13.yml)
+  * **Environment name:** tensorflow-cuda13
+  * **Python:** Python 3.12
+  * **Packages:** tensorflow-cuda13[and-cuda]
+  * **Use the following to create the environment:** `PYTHONNOUSERSITE=1 conda env create -f tensorflow-cuda13.yml`
 
 You can create a new virtual environment as follows:
 

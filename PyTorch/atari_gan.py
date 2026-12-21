@@ -48,7 +48,6 @@ import torchvision.utils as vutils
 import ale_py
 import gymnasium as gym
 from gymnasium import spaces
-from gymnasium import core
 
 import numpy as np
 from numpy.typing import NDArray

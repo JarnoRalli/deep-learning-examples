@@ -66,7 +66,9 @@ Some of the examples use data from Kaggle. In order to automatically download th
 * [ATARI image generation](./atari_gan.py)
   * Trains a Deep Convolutional Generative Adversarial Network (DCGAN) to generate synthetic Atari game frames.
   * Uses the RL library [Gymnasium](https://gymnasium.farama.org/) to generate frames from Atari games.
+  * Supports Tensorboard: `tensorboard --logdir=runs`
 * [ATARI image generation using PyTorch Ignite](./atari_gan_ignite.py)
   * Trains a Deep Convolutional Generative Adversarial Network (DCGAN) to generate synthetic Atari game frames.
   * Uses the RL library [Gymnasium](https://gymnasium.farama.org/) to generate frames from Atari games.
+  * Supports Tensorboard: `tensorboard --logdir=runs`
   * Uses [PyTorch Ignite](https://docs.pytorch.org/ignite/index.html).
