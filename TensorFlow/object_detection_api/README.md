@@ -1,7 +1,7 @@
 # TensorFlow 2 Object Detection API
 
-Un-official TensorFlow components, like the Object Detection API, can be downloaded into this folder for
-installation purposes. All the contents of this folder will be ignored by `.gitignore`.
+Un-official TensorFlow components, like the Object Detection API, can be downloaded into this directory for
+installation purposes. All the contents of this directory will be ignored by `.gitignore`.
 
 ---
 

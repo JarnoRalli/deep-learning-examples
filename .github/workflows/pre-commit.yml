@@ -3,21 +3,30 @@ name: pre-commit
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   pre-commit:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-python@v4
-      with:
-        python-version: '3.9'
-    - name: install pre-commit
-      run: |
-        pip install --upgrade pip
-        pip install pre-commit
-        pre-commit install
-    - name: run pre-commit hooks
-      run: |
-        pre-commit run --color=always --all-files
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Runs all pre-commit hooks (skips gitleaks in CI due to stages: [pre-commit])
+      - name: Run pre-commit
+        uses: pre-commit/action@v3.0.1
+
+      # Scans the actual git history in CI using the open-source CLI
+      - name: Install and Run Gitleaks CLI
+        run: |
+          GITLEAKS_VERSION="8.24.0"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C /tmp
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks detect --verbose --redact

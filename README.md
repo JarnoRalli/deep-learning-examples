@@ -35,13 +35,15 @@ The following directories contain instructions and files for setting up virtual 
 ## 2.3 Deep Learning and Related Examples
 
 * **[TensorFlow](./TensorFlow/README.md)**
-  * Deep learning examples using TensorFlow 2. Google announced on 9th of December 2026 that Tensorflow 2.22 will be the last feature release
+  * Deep learning examples using TensorFlow 2. Google announced on 9th of December 2026 that Tensorflow 2.22 will be the last feature release.
 * **[PyTorch](./PyTorch/README.md)**
   * Deep learning examples using PyTorch.
 * **[Financial Engineering](./FinancialEngineering/README.md)**
   * Financial engineering using Python and Ai.
 * **[Hugging Face](./HuggingFace/README.md)**
   * Examples of using models from Hugging Face.
+* **[Reinforcement Learning](./RL/README.md)**
+  * Reinforcement learning related examples.
 
 ---
 
@@ -84,7 +86,7 @@ take a look at the instructions in [conda](./conda/README.md) and [docker](./doc
 
 # 5 Additional Documentation
 
-Additional [documentation](./documentation/README.md) regarding the notation, neural network model etc. can be found [here](./documentation/README.md)
+Additional [documentation](./documentation/README.md) regarding the notation, neural network model etc. can be found in the [documentation](./documentation/README.md) directory.
 
 ---
 

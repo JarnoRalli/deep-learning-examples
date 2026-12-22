@@ -1,6 +1,6 @@
 # 1 PyTorch Examples
 
-This folder contains deep-learning examples, implemented using PyTorch.
+This directory contains deep-learning examples, implemented using PyTorch.
 
 ---
 
