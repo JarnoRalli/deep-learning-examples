@@ -8,7 +8,10 @@ along the years, which I'd like to mention here:
 * [Deep Learning: Financial Engineering and Artificial Intelligence in Python by Lazy Programmer](https://deeplearningcourses.com/c/ai-finance)
 * [Deep Learning: Data Science: Transformers for Natural Language Processing by Lazy Programmer](https://deeplearningcourses.com/c/data-science-transformers-nlp)
 
-All of the above are fantastic courses and if you're interested in those subjects, you should consider taking them.
+All of the above are fantastic courses and if you're interested in those subjects, you should consider taking them. Following is a list of books and other relevant material.
+
+* [Deep Reinforcement Learning Hands-On](https://www.amazon.de/-/en/Reinforcement-Learning-Hands-easy-follow-dp-1835882706/dp/1835882706) by Maxim Lapan
+  * Associated GitHub repo [link](https://github.com/PacktPublishing/Deep-Reinforcement-Learning-Hands-On-Third-Edition)
 
 ---
 
@@ -16,13 +19,12 @@ All of the above are fantastic courses and if you're interested in those subject
 
 ## 2.1 Virtual Environments and Docker Images
 
-Since PyTorch stopped supporting Conda in [2024](https://github.com/pytorch/pytorch/issues/138506), using any other virtualization technology is recommended.
-Docker containers are probably the most portable option.
+The following directories contain instructions and files for setting up virtual environments that can be used for executing the examples.
 
 * **[Virtualenv](./virtualenv/README.md)**
   * Instructions for setting up virtual environments using `virtualenv`.
 * **[Docker](./docker/README.md)**
-  * Contains files for creating Docker container for running the examples.
+  * Contains files for creating Docker containers that can be used for executing the examples.
 * **[Conda](./conda/README.md)**
   * Contains files for creating Conda virtual environments for running the examples.
 
@@ -33,13 +35,15 @@ Docker containers are probably the most portable option.
 ## 2.3 Deep Learning and Related Examples
 
 * **[TensorFlow](./TensorFlow/README.md)**
-  * Deep learning examples using TensorFlow 2.
+  * Deep learning examples using TensorFlow 2. Google announced on 9th of December 2026 that Tensorflow 2.22 will be the last feature release.
 * **[PyTorch](./PyTorch/README.md)**
   * Deep learning examples using PyTorch.
 * **[Financial Engineering](./FinancialEngineering/README.md)**
   * Financial engineering using Python and Ai.
 * **[Hugging Face](./HuggingFace/README.md)**
   * Examples of using models from Hugging Face.
+* **[Reinforcement Learning](./RL/README.md)**
+  * Reinforcement learning related examples.
 
 ---
 
@@ -47,8 +51,8 @@ Docker containers are probably the most portable option.
 
 Testing and executing the examples has been done in a system with the following characteristics:
 
-* **OS** Ubuntu 20.04
-* **GPU** GeForce GTX 1070
+* **OS** Ubuntu 24.04
+* **GPU** GeForce RTX 5070
 
 ## 3.1 Pre-commit
 
@@ -82,7 +86,7 @@ take a look at the instructions in [conda](./conda/README.md) and [docker](./doc
 
 # 5 Additional Documentation
 
-Additional [documentation](./documentation/README.md) regarding the notation, neural network model etc. can be found [here](./documentation/README.md)
+Additional [documentation](./documentation/README.md) regarding the notation, neural network model etc. can be found in the [documentation](./documentation/README.md) directory.
 
 ---
 

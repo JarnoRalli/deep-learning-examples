@@ -165,3 +165,11 @@ training_checkpoints/
 
 # Binary files
 *.pth
+
+# Ignore runs (Tensorboard)
+runs/
+
+# VS Code local workspace settings
+.vscode/
+
+.memsearch/

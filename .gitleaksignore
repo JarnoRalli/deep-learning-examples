@@ -1,0 +1,9 @@
+# Local Jupyter example token in documentation
+475420ea320deef9a2c269a0c3e474eb797ddc69:docker/README.md:generic-api-key:80
+475420ea320deef9a2c269a0c3e474eb797ddc69:docker/README.md:generic-api-key:81
+475420ea320deef9a2c269a0c3e474eb797ddc69:docker/README.md:generic-api-key:85
+
+# False positive EasyPost rule matches in notebook base64/output data
+475d5520fb1b2b38a3a8948a0cbfc652cff33569:TensorFlow/ResNet_transfer_learning_fruit_data.ipynb:easypost-test-api-token:1518
+475d5520fb1b2b38a3a8948a0cbfc652cff33569:TensorFlow/SSD_tensorflow2_object_detection_example.ipynb:easypost-test-api-token:386
+83737bc5b4a6f5e3800b9176c873f3ec1442b348:HuggingFace/Image_captioning.ipynb:easypost-test-api-token:94

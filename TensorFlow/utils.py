@@ -1,5 +1,10 @@
-from tensorflow.keras.preprocessing.image import ImageDataGenerator
-from tensorflow.keras.models import Model
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tensorflow.keras.models import Model
+    from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
 from tqdm import tqdm
 import os
 import numpy as np
@@ -9,51 +14,54 @@ import itertools
 from PIL import Image
 
 
-def get_confusion_matrix(model: Model, generator: ImageDataGenerator, data_path: os.path, image_size, batch_size=32):
-    """Generates confusion matrix based based on images in sub-directories in a given path.
-
-    Creates a confusion matrix based on an ImageDataGenerator with flow_from_directory.
-    This method iterates through the images stored in directories (each sub-directory
-    contains images from a particular class) and predicts, for each image, using the model,
-    which class the input images belongs to. Generates a confusion matrix that can be
-    used to assess how good the model is.
+def get_confusion_matrix(
+    model: Model,
+    generator: ImageDataGenerator,
+    data_path: os.PathLike | str,
+    image_size,
+    batch_size: int = 32,
+):
+    """Generates a confusion matrix based on images in sub-directories at data_path.
 
     Args:
-        model::tensorflow.keras.models.Model
-            NN model that predicts the class on an image
-        generator::tensorflow.keras.preprocessing.image.ImageDataGenerator
-            TF ImageDataGenerator for traversing the images
-        data_pata::os.path
-            path to the directory where the sub-directories containing the images are
-        image_size::
-            size of the images fed into the NN
-        batch_size::int
-            batch size of images
+        model (tensorflow.keras.models.Model):
+            NN model that predicts the class of an image.
+        generator (tensorflow.keras.preprocessing.image.ImageDataGenerator):
+            TF ImageDataGenerator for traversing the images.
+        data_path (os.PathLike | str):
+            Path to the directory containing class sub-directories.
+        image_size:
+            Target size of the images fed into the NN.
+        batch_size (int):
+            Batch size of images.
 
     Returns:
-        (cm::np.array, class_names::[str])
-            A tuple containing the confusion matrix and a list of the class names
+        tuple[np.ndarray, list[str]]:
+            A tuple containing the confusion matrix and a list of the class names.
     """
     print("Creating a confusion matrix")
     predictions = []
     targets = []
-    i = 0
-    generator_flow = generator.flow_from_directory(data_path, target_size=image_size, batch_size=batch_size, shuffle=False)
+    seen = 0
+
+    generator_flow = generator.flow_from_directory(
+        data_path,
+        target_size=image_size,
+        batch_size=batch_size,
+        shuffle=False,
+    )
     nr_samples = generator_flow.samples
-    nr_classes = generator_flow.classes  # noqa: F841
 
-    for x, y in tqdm(generator_flow):
-        i += x.shape[0]
-        p = model.predict(x)
-        p = np.argmax(p, axis=1)
-        y = np.argmax(y, axis=1)
-        predictions = np.concatenate((predictions, p))
-        targets = np.concatenate((targets, y))
+    for x, y in tqdm(generator_flow, total=int(np.ceil(nr_samples / batch_size))):
+        seen += x.shape[0]
+        p = model(x, training=False).numpy()
+        predictions.append(np.argmax(p, axis=1))
+        targets.append(np.argmax(y, axis=1))
 
-        if i >= nr_samples:
+        if seen >= nr_samples:
             break
 
-    cm = confusion_matrix(targets, predictions)
+    cm = confusion_matrix(np.concatenate(targets), np.concatenate(predictions))
     return cm, list(generator_flow.class_indices.keys())
 
 
@@ -117,3 +125,53 @@ def load_image(path, target_size=None):
         img = img.resize(target_size)
 
     return np.array(img)
+
+
+def check_gpu_works() -> bool:
+    """Test if TensorFlow can compile and execute a model on the GPU.
+
+    Executes model compilation and training of a small Keras model inside an
+    isolated subprocess to verify GPU functionality. If GPU execution fails or is
+    unsupported by the underlying CUDA driver/hardware combination, the function
+    returns False without altering the TensorFlow context in the main process.
+
+    Returns
+    -------
+    bool
+        True if TensorFlow can compile and execute models on the GPU,
+        False otherwise.
+    """
+    import subprocess
+    import sys
+
+    code = """
+import sys
+try:
+    import os
+    os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
+    import tensorflow as tf
+    gpus = tf.config.list_physical_devices('GPU')
+    if not gpus:
+        sys.exit(1)
+    with tf.device('/GPU:0'):
+        inputs = tf.keras.Input(shape=(10,))
+        outputs = tf.keras.layers.Dense(1)(inputs)
+        model = tf.keras.Model(inputs, outputs)
+        model.compile(optimizer='adam', loss='mse', jit_compile=False)
+        x = tf.ones((32, 10))
+        y = tf.ones((32, 1))
+        model.fit(x, y, epochs=1, verbose=0)
+    sys.exit(0)
+except Exception:
+    sys.exit(1)
+"""
+    try:
+        res = subprocess.run(
+            [sys.executable, "-c", code],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=60,
+        )
+        return res.returncode == 0
+    except Exception:
+        return False

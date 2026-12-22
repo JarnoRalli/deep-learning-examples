@@ -1,0 +1,20 @@
+name: pytorch
+channels:
+- conda-forge
+dependencies:
+- python=3.13
+- pip
+- pip:
+  - --extra-index-url https://download.pytorch.org/whl/cu132
+  - torch==2.15.0
+  - torchvision==0.29.2
+  - torchaudio==2.11.1
+  - torch_geometric
+  - opencv-python
+  - gdown
+  - fiftyone
+  - jupyter
+  - scikit-learn
+  - matplotlib
+  - opendatasets
+  - legacy-cgi

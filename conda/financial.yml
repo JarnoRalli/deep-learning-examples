@@ -1,18 +1,17 @@
 name: financial
 channels:
-    - menpo
-    - conda-forge
-    - anaconda
+  - conda-forge
+  - nodefaults
 dependencies:
-    - python=3.8
-    - pip
-    - pip:
-        - numpy
-        - jupyter
-        - scikit-learn
-        - matplotlib
-        - pandas
-        - yfinance
-        - opendatasets
-        - statsmodels
-
+  - python=3.12
+  - pip
+  - pip:
+      - numpy
+      - pandas
+      - matplotlib
+      - scikit-learn
+      - statsmodels
+      - jupyter
+      - yfinance
+      - opendatasets
+      - mstarpy

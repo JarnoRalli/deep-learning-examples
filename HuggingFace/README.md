@@ -1,6 +1,8 @@
 # 1 Hugging Face
 
-This directory contains examples, such as using existing models, tokenizers etc. from the HuggingFace
+This directory contains examples, such as using existing models, tokenizers etc. from the HuggingFace.
+
+---
 
 # 2 Examples
 

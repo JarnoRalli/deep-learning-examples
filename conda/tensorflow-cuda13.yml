@@ -1,0 +1,25 @@
+name: tensorflow-cuda13
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - "tensorflow-cuda13[and-cuda]==2.22.*"
+      - keras-hub
+      - tensorflow-datasets
+      - kagglehub
+      - gdown
+      - opendatasets
+      - fiftyone
+      - opencv-python
+      - numpy
+      - scikit-learn
+      - matplotlib
+      - jupyterlab
+      - importlib_resources
+      - umap-learn
+      - anywidget
+      - kaleido
+      - jupyter

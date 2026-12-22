@@ -1,5 +1,4 @@
 # This script plots the sigmoid function and its derivative
-import numpy as np
 import matplotlib.pyplot as plt
 import torch
 
